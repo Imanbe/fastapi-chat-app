@@ -1,0 +1,245 @@
+/* --- Общие стили и переменные --- */
+:root {
+    --primary-bg: #f0f2f5;
+    --secondary-bg: #ffffff;
+    --accent-color: #007bff;
+    --accent-hover: #0056b3;
+    --own-message-bg: #dcf8c6;
+    --border-color: #e0e0e0;
+    --text-color: #333;
+    --text-secondary: #888;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--primary-bg);
+    margin: 0;
+    overflow: hidden;
+}
+
+/* --- Компоненты --- */
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--accent-color);
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.2s;
+}
+button:hover { background-color: var(--accent-hover); }
+
+/* ОБЩИЕ СТИЛИ ДЛЯ input, будут переопределены где нужно */
+input[type="text"], input[type="password"], input[type="date"] {
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit; /* Наследуем шрифт */
+}
+
+.hidden { display: none !important; }
+
+/* --- Экран авторизации --- */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.auth-form {
+    background: var(--secondary-bg);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+}
+.auth-form input { /* Конкретизируем селектор для формы авторизации */
+    width: calc(100% - 22px);
+    margin-bottom: 10px;
+}
+.error-message { color: red; text-align: center; }
+
+/* --- Основной лейаут приложения --- */
+.app-layout {
+    display: flex;
+    height: 100vh;
+}
+
+/* --- Сайдбар (левая панель) --- */
+.sidebar {
+    width: 300px;
+    background-color: var(--secondary-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+.sidebar-header {
+    padding: 15px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.sidebar-header h3 { margin: 0; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+#edit-profile-btn { background: none; color: var(--text-secondary); font-size: 20px; padding: 5px; }
+.user-list-header { padding: 10px 15px; background-color: var(--primary-bg); }
+.user-list-header h4 { margin: 0; color: var(--text-secondary); }
+.user-list { flex-grow: 1; overflow-y: auto; }
+.sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid var(--border-color);
+}
+.user-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border-bottom: 1px solid var(--border-color);
+}
+.user-item:hover { background-color: var(--primary-bg); }
+.user-item .avatar { width: 40px; height: 40px; }
+.user-item-name { font-weight: 500; color: var(--text-color); }
+#logout-btn { width: 100%; background-color: #dc3545; }
+
+/* --- Область чата (правая панель) --- */
+.chat-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #e5ddd5;
+}
+.chat-header {
+    padding: 15px;
+    background-color: var(--secondary-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+.chat-header h3 { margin: 0; }
+
+/* --- Список сообщений --- */
+.messages-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.message {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: 80%;
+}
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.message-content {
+    padding: 8px 12px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+}
+.message.own {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+.message.other {
+    align-self: flex-start;
+    flex-direction: row;
+}
+.message.own .message-content { background-color: var(--own-message-bg); }
+.message.other .message-content { background-color: var(--secondary-bg); }
+.message-author {
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 4px;
+}
+.message.own .message-author { display: none; }
+.message-text { word-wrap: break-word; }
+.message-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+    align-self: flex-end;
+    margin-top: 5px;
+}
+
+/* --- Форма ввода сообщения --- */
+.message-form {
+    display: flex;
+    padding: 15px;
+    background-color: var(--secondary-bg);
+    border-top: 1px solid var(--border-color);
+}
+#message-input { flex-grow: 1; margin: 0; width: 100%; box-sizing: border-box;}
+#send-btn { margin-left: 10px; }
+
+/* --- Модальное окно (ИСПРАВЛЕННАЯ ВЕРСИЯ) --- */
+.modal-wrapper {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6); display: flex; justify-content: center;
+    align-items: center; z-index: 100; opacity: 0; visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+.modal-wrapper.visible { opacity: 1; visibility: visible; }
+.modal-content {
+    background: var(--secondary-bg); padding: 20px 30px 30px 30px;
+    border-radius: 12px; position: relative; width: 90%; max-width: 500px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2); transform: scale(0.95);
+    transition: transform 0.3s;
+}
+.modal-wrapper.visible .modal-content { transform: scale(1); }
+.modal-close {
+    position: absolute; top: 10px; right: 15px; font-size: 28px;
+    font-weight: bold; cursor: pointer; color: var(--text-secondary);
+}
+.modal-content h2 { text-align: center; margin-top: 0; margin-bottom: 25px; }
+.profile-avatar-section {
+    display: flex; flex-direction: column; align-items: center; margin-bottom: 25px;
+}
+
+/* --- ГЛАВНОЕ ИЗМЕНЕНИЕ --- */
+/* Стилизуем конкретный элемент по его ID. Это самый высокий приоритет. */
+#profile-modal-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 15px;
+    border: 3px solid var(--border-color);
+    align-self: center;
+}
+
+.avatar-upload-label {
+    background-color: var(--primary-bg); border: 1px solid var(--border-color);
+    padding: 8px 15px; border-radius: 8px; cursor: pointer;
+    font-weight: 500; transition: background-color 0.2s;
+}
+.avatar-upload-label:hover { background-color: #e2e6ea; }
+#avatar-upload { display: none; }
+.form-group { margin-bottom: 15px; }
+.form-group label {
+    display: block; font-weight: 500; margin-bottom: 5px; color: #555;
+}
+.form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0;
+}
+.form-row { display: flex; gap: 15px; }
+.form-row .form-group { flex: 1; }
+#profile-edit-form button { width: 100%; margin-top: 10px; }

@@ -1,0 +1,34 @@
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# Кэш Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Файлы IDE (VSCode, PyCharm)
+.vscode/
+.idea/
+
+# Загруженные пользователями файлы
+# Мы не хотим хранить чужие аватарки в нашем репозитории
+/media/*
+!/media/.gitkeep
+
+# База данных SQLite (если бы мы ее использовали)
+*.sqlite3
+
+# Файлы окружения (для будущих секретов)
+.env
+.env.*
+
+# Служебные файлы ОС
+.DS_Store
+Thumbs.db
+
+#
+.pytest_cache
+test.db

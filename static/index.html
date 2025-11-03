@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Chat</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Экран входа (без изменений) -->
+    <div id="auth-container" class="auth-wrapper">
+        <div class="auth-form">
+            <h1>Добро пожаловать в Чат!</h1>
+            <div id="login-form">
+                <h2>Вход</h2>
+                <input type="text" id="login-username" placeholder="Имя пользователя" required>
+                <input type="password" id="login-password" placeholder="Пароль" required>
+                <button id="login-btn">Войти</button>
+            </div>
+            <hr>
+            <div id="register-form">
+                <h2>Регистрация</h2>
+                <input type="text" id="register-username" placeholder="Имя пользователя" required>
+                <input type="password" id="register-password" placeholder="Пароль" required>
+                <button id="register-btn">Зарегистрироваться</button>
+            </div>
+            <p id="auth-error" class="error-message"></p>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс приложения (изначально скрыт) -->
+    <div id="app-container" class="app-layout hidden">
+        <!-- Левая боковая панель -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="placeholder.png" alt="My Avatar" class="avatar" id="my-profile-avatar">
+                <h3 id="my-profile-username">MyUsername</h3>
+                <button id="edit-profile-btn">✏️</button>
+            </div>
+            <div class="user-list-header">
+                <h4>Пользователи в чате</h4>
+            </div>
+            <div id="user-list" class="user-list">
+                <!-- Сюда JS будет добавлять пользователей -->
+            </div>
+            <div class="sidebar-footer">
+                <button id="logout-btn">Выйти</button>
+            </div>
+        </aside>
+
+        <!-- Правая область чата -->
+        <main class="chat-area">
+            <div class="chat-header">
+                <h3>Общий чат</h3>
+            </div>
+            <div id="messages-list" class="messages-list">
+                <!-- Сюда JS будет добавлять сообщения -->
+            </div>
+            <form id="message-form" class="message-form">
+                <input type="text" id="message-input" placeholder="Введите сообщение..." autocomplete="off">
+                <button type="submit" id="send-btn">Отправить</button>
+            </form>
+        </main>
+    </div>
+
+    <!-- Модальное окно для редактирования профиля (изначально скрыто) -->
+    <div id="profile-modal" class="modal-wrapper hidden">
+    <div class="modal-content">
+        <span class="modal-close" id="modal-close-btn">&times;</span>
+        <h2>Ваш профиль</h2>
+
+        <form id="profile-edit-form">
+            <!-- Блок для аватара -->
+            <div class="profile-avatar-section">
+                <img src="placeholder.png" alt="Current Avatar" id="profile-modal-avatar" class="avatar-preview">
+                <label for="avatar-upload" class="avatar-upload-label">
+                    <span>Изменить фото</span>
+                    <input type="file" id="avatar-upload" accept="image/*">
+                </label>
+            </div>
+
+            <!-- Поля для ввода данных -->
+            <div class="form-group">
+                <label for="profile-username">Имя пользователя (логин)</label>
+                <input type="text" id="profile-username" disabled>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="profile-first-name">Имя</label>
+                    <input type="text" id="profile-first-name" placeholder="Ваше имя">
+                </div>
+                <div class="form-group">
+                    <label for="profile-last-name">Фамилия</label>
+                    <input type="text" id="profile-last-name" placeholder="Ваша фамилия">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="profile-birthday">Дата рождения</label>
+                <input type="date" id="profile-birthday">
+            </div>
+
+            <button type="submit">Сохранить изменения</button>
+        </form>
+    </div>
+</div>
+
+
+    <script src="script.js"></script>
+</body>
+</html>
