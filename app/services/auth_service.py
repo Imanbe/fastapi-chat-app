@@ -38,6 +38,10 @@ class AuthService:
         )
         return access_token
 
+    async def delete_user(self, user: User) -> None:
+        await self.user_repo.delete(user)
+        await self.user_repo.session.commit()
+
     async def update_password(self, upd_passw: UserUpdatePassword, db_user: User):
         if not verify_password(upd_passw.old_password, db_user.password):
             raise InvalidCredentialsError()

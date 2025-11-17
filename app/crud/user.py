@@ -2,6 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from starlette import status
+
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate
 
@@ -19,7 +21,7 @@ class UserRepository:
         user = await self.session.execute(stmt)
         return user.scalars().first()
 
-    async def get_by_username(self, username: str) -> User:
+    async def get_by_username(self, username: str) -> User | None:
         stmt = (
             select(User)
             .options(selectinload(User.avatar))
@@ -28,7 +30,7 @@ class UserRepository:
         user = await self.session.execute(stmt)
         return user.scalars().first()
 
-    async def get_list(self, skip: int = 0, limit: int = 100) -> list[User]:
+    async def get_list(self, skip: int = 0, limit: int = 100) -> list[User | None]:
         stmt = (
             select(User)
             .options(selectinload(User.avatar))
@@ -46,10 +48,9 @@ class UserRepository:
         await self.session.refresh(new_user)
         return new_user
 
-    async def delete(self, db_user: User | None) -> None:
+    async def delete(self, db_user: User) -> None:
         await self.session.delete(db_user)
         await self.session.flush()
-        return None
 
     async def update(self, db_user: User, user_update: UserUpdate) -> User:
         updated_data = user_update.model_dump(exclude_unset=True)

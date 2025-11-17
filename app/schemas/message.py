@@ -7,11 +7,15 @@ from app.schemas.base import BaseSchema
 
 
 class MessageBase(BaseSchema):
-    text: Optional[str] = Field(None)
+    text: str = Field()
 
 
 class MessageCreate(MessageBase):
     pass
+
+
+class MessageUpdate(BaseSchema):
+    text: str
 
 
 class UserInMessage(BaseSchema):

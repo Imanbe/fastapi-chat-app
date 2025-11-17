@@ -1,8 +1,11 @@
 from datetime import datetime
 from typing import Optional
 
+import re
+
+from app.core.configs import settings
 from app.schemas.base import BaseSchema
-from pydantic import Field
+from pydantic import Field, field_validator, ValidationError
 
 
 class UserBase(BaseSchema):
@@ -16,6 +19,12 @@ class UserBase(BaseSchema):
 class UserCreate(BaseSchema):
     username: str = Field(...)
     password: str = Field(...)
+
+    @field_validator('password')
+    def validate_password(cls, value):
+        if not re.fullmatch(settings.PASSWORD_PATTERN, value):
+            raise ValueError('Пароль не соответствует требованиям безопасности')
+        return value
 
 
 class UserPublic(UserBase):
@@ -36,4 +45,10 @@ class UserUpdate(BaseSchema):
 class UserUpdatePassword(BaseSchema):
     old_password: str = Field(...)
     new_password: str = Field(...)
+
+    @field_validator('new_password')
+    def validate_password(cls, value):
+        if not re.fullmatch(settings.PASSWORD_PATTERN, value):
+            raise ValueError('Пароль не соответствует требованиям безопасности')
+        return value
 

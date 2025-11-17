@@ -19,6 +19,8 @@ class Settings(BaseSettings):
 
     ALLOWED_CONTENT_TYPES: List[str] = ['image/jpeg', 'image/png']
 
+    PASSWORD_PATTERN: str = r"^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}$"
+
     model_config = SettingsConfigDict(
         env_file=os.path.join(BASE_DIR, '.env'),
         extra='ignore'

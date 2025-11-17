@@ -1,3 +1,4 @@
+aiosqlite==0.21.0
 alembic==1.17.1
 annotated-types==0.7.0
 anyio==4.11.0

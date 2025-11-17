@@ -1,6 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
+VALID_PASSWORD = 'StrongPwd1!'
+VALID_PASSWORD_2 = 'StrongPwd2!'
+
 
 # ------------------- Тесты на регистрацию -------------------
 
@@ -12,7 +15,7 @@ async def test_register_user_success(client: TestClient):
     """
     response = client.post(
         "/api/v1/users/register",
-        json={"username": "testuser", "password": "testpassword"},
+        json={"username": "testuser", "password": VALID_PASSWORD},
     )
     assert response.status_code == 201
     data = response.json()
@@ -31,13 +34,13 @@ async def test_register_user_already_exists(client: TestClient):
     # только в рамках этого теста благодаря изолированной транзакции.
     client.post(
         "/api/v1/users/register",
-        json={"username": "existinguser", "password": "testpassword"},
+        json={"username": "existinguser", "password": VALID_PASSWORD},
     )
 
     # Шаг 2: Пытаемся создать его еще раз
     response = client.post(
         "/api/v1/users/register",
-        json={"username": "existinguser", "password": "anotherpassword"},
+        json={"username": "existinguser", "password": VALID_PASSWORD_2},
     )
 
     assert response.status_code == 409
@@ -55,11 +58,11 @@ async def test_login_success(client: TestClient):
     # Шаг 1: Создаем пользователя, чтобы было кем логиниться
     client.post(
         "/api/v1/users/register",
-        json={"username": "loginuser", "password": "loginpassword"},
+        json={"username": "loginuser", "password": VALID_PASSWORD},
     )
 
     # Шаг 2: Пытаемся залогиниться с правильными данными
-    login_data = {"username": "loginuser", "password": "loginpassword"}
+    login_data = {"username": "loginuser", "password": VALID_PASSWORD}
     response = client.post(
         "/api/v1/users/login",
         data=login_data,  # Используем data для form-encoded данных
@@ -80,13 +83,13 @@ async def test_login_wrong_password(client: TestClient):
     # Шаг 1: Создаем пользователя
     client.post(
         "/api/v1/users/register",
-        json={"username": "wrongpassuser", "password": "correctpassword"},
+        json={"username": "wrongpassuser", "password": VALID_PASSWORD},
     )
 
     # Шаг 2: Пытаемся залогиниться с неверным паролем
     response = client.post(
         "/api/v1/users/login",
-        data={"username": "wrongpassuser", "password": "wrongpassword"},
+        data={"username": "wrongpassuser", "password": VALID_PASSWORD_2},
     )
 
     assert response.status_code == 401
@@ -101,12 +104,58 @@ async def test_login_nonexistent_user(client: TestClient):
     """
     response = client.post(
         "/api/v1/users/login",
-        data={"username": "ghost", "password": "ghostpassword"},
+        data={"username": "ghost", "password": VALID_PASSWORD},
     )
 
     assert response.status_code == 401
     assert response.json()["detail"] == "Неверное имя пользователя или пароль"
 
+
+@pytest.mark.anyio
+async def test_delete_user_me_success(client: TestClient):
+    """
+   Тест на успешное удаление своего аккаунта.
+   Ожидаем статус 204 и последующую ошибку 401 при попытке входа.
+   """
+    register_data = {"username": "to_be_deleted", "password": VALID_PASSWORD}
+    response = client.post("/api/v1/users/register", json=register_data)
+    assert response.status_code == 201
+
+    login_response = client.post("/api/v1/users/login", data=register_data)
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    delete_response = client.delete("/api/v1/users/me", headers=headers)
+    assert delete_response.status_code == 204
+
+    final_login_response = client.post("/api/v1/users/login", data=register_data)
+    assert final_login_response.status_code == 401  # Ожидаем ошибку "Unauthorized"
+
+
+# ------------------- Тесты валидации пароля -------------------
+@pytest.mark.parametrize(
+    "password, expected_error_part",
+    [
+        ("short", "Пароль не соответствует требованиям безопасности"), # Слишком короткий
+        ("nouppercase1!", "Пароль не соответствует требованиям безопасности"), # Нет заглавной
+        ("NOLOWERCASE1!", "Пароль не соответствует требованиям безопасности"), # Нет строчной
+        ("NoDigits!!", "Пароль не соответствует требованиям безопасности"), # Нет цифр
+        ("NoSpecial1", "Пароль не соответствует требованиям безопасности"), # Нет спецсимвола
+    ]
+)
+@pytest.mark.anyio
+async def test_register_user_invalid_password(client: TestClient, password, expected_error_part):
+    """
+    Тест на ошибку при регистрации с невалидным паролем.
+    Ожидаем статус 422 Unprocessable Entity.
+    """
+    response = client.post(
+        "/api/v1/users/register",
+        json={"username": "testuser", "password": password},
+    )
+    assert response.status_code == 422
+    data = response.json()
+    assert expected_error_part in str(data["detail"])
 
 # ------------------- Тесты защищенных эндпоинтов -------------------
 
@@ -119,13 +168,13 @@ async def test_get_current_user_success(client: TestClient):
     # Шаг 1: Создаем пользователя
     client.post(
         "/api/v1/users/register",
-        json={"username": "me_user", "password": "me_password"},
+        json={"username": "me_user", "password": VALID_PASSWORD},
     )
 
     # Шаг 2: Логинимся, чтобы получить токен
     login_response = client.post(
         "/api/v1/users/login",
-        data={"username": "me_user", "password": "me_password"},
+        data={"username": "me_user", "password": VALID_PASSWORD},
     )
     token = login_response.json()["access_token"]
 

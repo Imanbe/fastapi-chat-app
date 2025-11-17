@@ -61,6 +61,14 @@ async def handle_update_user_me(
     upd_user = await auth_service.update_profile(upd_profile=upd_profile, db_user=current_user)
     return upd_user
 
+@user_router.delete('/me', status_code=status.HTTP_204_NO_CONTENT)
+async def handle_user_delete(
+        current_user: UserModel = Depends(get_current_user),
+        auth_service: AuthService = Depends(get_auth_service),
+):
+    await auth_service.delete_user(current_user)
+    return
+
 
 @user_router.get('/get', response_model=list[UserPublic])
 async def handle_get_users(
